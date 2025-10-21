@@ -1,0 +1,386 @@
+// -------------------------
+// Prisma Client & Datasource
+// -------------------------
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// -------------------------
+// Enums
+// -------------------------
+enum Role {
+  USER
+  ADMIN
+}
+
+enum ActivityType {
+  WORKSHOP
+  PARTY
+}
+
+enum PriceType {
+  SUBSCRIPTION
+  ONE_TIME
+  FREE
+}
+
+enum TicketStatus {
+  PENDING
+  PAID
+  CANCELED
+}
+
+enum VerificationType {
+  EMAIL
+  PHONE
+}
+
+enum SwipeValue {
+  LIKE
+  DISLIKE
+}
+
+enum SubscriptionStatus {
+  PENDING
+  ACTIVE
+  CANCELED
+  EXPIRED
+}
+
+enum NotificationType {
+  LIKE_RECEIVED
+  PAYMENT_APPROVED
+  PAYMENT_PENDING_REMINDER
+  SUBSCRIPTION_EXPIRY_SOON
+  SUBSCRIPTION_EXPIRED
+}
+
+// -------------------------
+// Models
+// -------------------------
+
+model User {
+  id              String    @id @default(cuid())
+  email           String?   @unique
+  phone           String?   @unique
+  passwordHash    String
+  role            Role      @default(USER)
+  createdAt       DateTime  @default(now())
+  emailVerifiedAt DateTime?
+  phoneVerifiedAt DateTime?
+
+  profile           Profile?
+  likesFrom         Like[]             @relation("likesFrom")
+  likesTo           Like[]             @relation("likesTo")
+  seen              Seen[]             @relation("seenByUser")
+  seenAsTarget      Seen[]             @relation("seenTarget")
+  swipes            Swipe[]            @relation("swipesByUser")
+  swipesAsTarget    Swipe[]            @relation("swipesTarget")
+  refreshTokens     RefreshToken[]
+  tickets           Ticket[]
+  passwordResets    PasswordReset[]
+  verificationCodes VerificationCode[]
+  subscriptions     Subscription[]
+
+  // 🔽 NUEVO: intereses del usuario
+  userInterests       UserInterest[]
+  activityPreferences UserActivityPreference[]
+
+  notificationEvents NotificationEvent[]
+  analyticsEvents    AnalyticsEvent[]
+
+  @@index([createdAt])
+}
+
+model Profile {
+  id        String    @id @default(cuid())
+  userId    String    @unique
+  name      String
+  birthdate DateTime?
+  gender    String?
+  bio       String?
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  photos Photo[]
+
+  @@index([userId])
+}
+
+model Photo {
+  id        String @id @default(cuid())
+  profileId String
+  url       String
+  sortOrder Int    @default(0) @map("order")
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, sortOrder])
+  @@index([profileId])
+}
+
+model Like {
+  id         String     @id @default(cuid())
+  fromUserId String
+  toUserId   String
+  value      SwipeValue
+  createdAt  DateTime   @default(now())
+
+  fromUser User @relation("likesFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser   User @relation("likesTo",   fields: [toUserId],   references: [id], onDelete: Cascade)
+
+  @@unique([fromUserId, toUserId])
+  @@index([toUserId, value])
+  @@index([fromUserId])
+  @@index([toUserId])
+}
+
+model Seen {
+  id         String   @id @default(cuid())
+  userId     String
+  seenUserId String
+  seenAt     DateTime @default(now())
+
+  user     User @relation("seenByUser", fields: [userId], references: [id], onDelete: Cascade)
+  seenUser User @relation("seenTarget", fields: [seenUserId], references: [id], onDelete: Cascade)
+
+  @@index([userId, seenAt])
+  @@index([userId, seenUserId])
+}
+
+model Swipe {
+  id        String     @id @default(cuid())
+  userId    String
+  targetId  String
+  value     SwipeValue
+  createdAt DateTime   @default(now())
+  undoneAt  DateTime?
+
+  user   User @relation("swipesByUser", fields: [userId], references: [id], onDelete: Cascade)
+  target User @relation("swipesTarget", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model Activity {
+  id          String       @id @default(cuid())
+  type        ActivityType
+  title       String
+  description String
+  startAt     DateTime
+  endAt       DateTime
+  location    String
+  priceType   PriceType
+  priceAmount Int?
+  capacity    Int?         // aforo opcional
+  imageUrl    String?      // URL de portada opcional
+  createdAt   DateTime     @default(now())
+
+  tickets Ticket[]
+
+  // 🔽 NUEVO: intereses asociados a la actividad (ej: "Divas" → gap,twerk,funk)
+  interests   ActivityInterest[]
+  preferredBy UserActivityPreference[]
+
+  @@index([startAt])
+  @@index([type])
+}
+
+model UserActivityPreference {
+  userId     String
+  activityId String
+  selectedAt DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+
+  @@id([userId, activityId])
+  @@index([activityId])
+  @@index([selectedAt])
+}
+
+model Ticket {
+  id          String       @id @default(cuid())
+  userId      String
+  activityId  String
+  status      TicketStatus @default(PENDING)
+  provider    String?
+  providerRef String?
+  createdAt   DateTime     @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  payments Payment[]
+
+  @@unique([userId, activityId])
+  @@index([userId])
+  @@index([activityId])
+  @@index([provider, providerRef])
+}
+
+model RefreshToken {
+  id           String    @id @default(cuid())
+  userId       String
+  tokenHash    String
+  createdAt    DateTime  @default(now())
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?   @unique
+  device       String?
+  ip           String?
+  userAgent    String?
+
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replacedBy RefreshToken? @relation("RefreshReplace", fields: [replacedById], references: [id])
+  replaces   RefreshToken? @relation("RefreshReplace")
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordReset {
+  id         String    @id @default(cuid())
+  userId     String
+  codeHash   String
+  expiresAt  DateTime
+  consumedAt DateTime?
+  attempts   Int       @default(0)
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model VerificationCode {
+  id          String           @id @default(cuid())
+  userId      String
+  type        VerificationType
+  destination String
+  codeHash    String
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  attempts    Int              @default(0)
+  createdAt   DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+// -------------------------
+// Suscripciones y Pagos
+// -------------------------
+
+model Subscription {
+  id           String             @id @default(cuid())
+  userId       String
+  status       SubscriptionStatus @default(PENDING)
+  startedAt    DateTime?
+  endsAt       DateTime?
+  provider     String?
+  providerRef  String?
+  createdAt    DateTime           @default(now())
+
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments     Payment[]
+
+  @@index([userId, status])
+}
+
+model Payment {
+  id              String   @id @default(cuid())
+  provider        String
+  providerId      String   @unique
+  status          String
+  amount          Int
+  currency        String   @default("CLP")
+  raw             Json?
+
+  ticketId        String?
+  subscriptionId  String?
+
+  ticket        Ticket?       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  subscription  Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+
+  createdAt     DateTime @default(now())
+
+  @@index([ticketId])
+  @@index([subscriptionId])
+}
+
+model NotificationEvent {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  dedupKey  String           @unique
+  payload   Json
+  createdAt DateTime         @default(now())
+  sentAt    DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type, createdAt])
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  userId    String?
+  name      String
+  props     Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, name, createdAt])
+}
+
+// -------------------------
+// NUEVO: Intereses
+// -------------------------
+
+/// Catálogo de intereses (slug legible como ID)
+model Interest {
+  slug       String  @id            // ej: "gap", "twerk", "funk", "trekking"
+  label      String                 // ej: "GAP"
+  isOffered  Boolean @default(true) // si entra en estadísticas hoy
+  groupKey   String?                // p.ej. "divas" para agrupar gap/twerk/funk
+
+  users      UserInterest[]
+  activities ActivityInterest[]
+
+  @@index([isOffered])
+  @@index([groupKey])
+}
+
+/// Relación N:M usuario <-> interés
+model UserInterest {
+  userId       String
+  interestSlug String
+  createdAt    DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  interest Interest @relation(fields: [interestSlug], references: [slug], onDelete: Cascade)
+
+  @@id([userId, interestSlug])
+  @@index([interestSlug])
+}
+
+/// Relación N:M actividad <-> interés
+/// Útil para mapear "Divas: GAP · FUNK · TWERK" a (gap,twerk,funk)
+model ActivityInterest {
+  activityId   String
+  interestSlug String
+
+  activity Activity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  interest Interest @relation(fields: [interestSlug], references: [slug], onDelete: Cascade)
+
+  @@id([activityId, interestSlug])
+  @@index([interestSlug])
+}

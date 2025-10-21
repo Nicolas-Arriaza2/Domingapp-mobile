@@ -1,0 +1,212 @@
+{
+  "info": {
+    "name": "Domingapp API - MVP",
+    "_postman_id": "11111111-2222-3333-4444-555555555555",
+    "description": "Colección completa de endpoints MVP para Domingapp API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Root",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "http://localhost:3000/", "protocol": "http", "host": ["localhost"], "port": "3000" }
+      }
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Activities Health",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:3000/activities/health", "host": ["localhost"], "port": "3000", "path": ["activities","health"] } }
+        },
+        {
+          "name": "Auth Health",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:3000/auth/health", "host": ["localhost"], "port": "3000", "path": ["auth","health"] } }
+        },
+        {
+          "name": "Users Health",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:3000/users/health", "host": ["localhost"], "port": "3000", "path": ["users","health"] } }
+        },
+        {
+          "name": "Likes Health",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:3000/likes/health", "host": ["localhost"], "port": "3000", "path": ["likes","health"] } }
+        },
+        {
+          "name": "Tickets Health",
+          "request": { "method": "GET", "url": { "raw": "http://localhost:3000/tickets/health", "host": ["localhost"], "port": "3000", "path": ["tickets","health"] } }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": { "raw": "http://localhost:3000/auth/register", "host": ["localhost"], "port": "3000", "path": ["auth","register"] }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"test@example.com\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": { "raw": "http://localhost:3000/auth/login", "host": ["localhost"], "port": "3000", "path": ["auth","login"] }
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}"}],
+            "url": { "raw": "http://localhost:3000/auth/me", "host": ["localhost"], "port": "3000", "path": ["auth","me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Users/Profile",
+      "item": [
+        {
+          "name": "Get My Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "http://localhost:3000/users/me/profile", "host": ["localhost"], "port": "3000", "path": ["users","me","profile"] }
+          }
+        },
+        {
+          "name": "Update My Profile",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nuevo Nombre\",\n  \"bio\": \"Me gusta Domingapp\"\n}"
+            },
+            "url": { "raw": "http://localhost:3000/users/me/profile", "host": ["localhost"], "port": "3000", "path": ["users","me","profile"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Photos",
+      "item": [
+        {
+          "name": "Upload Photo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"url\": \"https://example.com/photo1.jpg\"\n}"
+            },
+            "url": { "raw": "http://localhost:3000/users/me/photos", "host": ["localhost"], "port": "3000", "path": ["users","me","photos"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Likes (Swipe)",
+      "item": [
+        {
+          "name": "Get Feed",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "http://localhost:3000/people/feed", "host": ["localhost"], "port": "3000", "path": ["people","feed"] }
+          }
+        },
+        {
+          "name": "Send Like",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"toUserId\": \"USER_ID\",\n  \"value\": true\n}"
+            },
+            "url": { "raw": "http://localhost:3000/people/like", "host": ["localhost"], "port": "3000", "path": ["people","like"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Activities",
+      "item": [
+        {
+          "name": "List Activities",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "http://localhost:3000/activities", "host": ["localhost"], "port": "3000", "path": ["activities"] }
+          }
+        },
+        {
+          "name": "Get Activity by ID",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "http://localhost:3000/activities/:id", "host": ["localhost"], "port": "3000", "path": ["activities", ":id"] }
+          }
+        },
+        {
+          "name": "Get Activity Compat",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "http://localhost:3000/activities/:id/compat", "host": ["localhost"], "port": "3000", "path": ["activities", ":id", "compat"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tickets",
+      "item": [
+        {
+          "name": "Checkout Ticket",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activityId\": \"ACTIVITY_ID\"\n}"
+            },
+            "url": { "raw": "http://localhost:3000/tickets/checkout", "host": ["localhost"], "port": "3000", "path": ["tickets","checkout"] }
+          }
+        },
+        {
+          "name": "Confirm Ticket (mock)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "http://localhost:3000/tickets/:id/confirm", "host": ["localhost"], "port": "3000", "path": ["tickets", ":id", "confirm"] }
+          }
+        },
+        {
+          "name": "List My Tickets",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "http://localhost:3000/tickets/me", "host": ["localhost"], "port": "3000", "path": ["tickets","me"] }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}

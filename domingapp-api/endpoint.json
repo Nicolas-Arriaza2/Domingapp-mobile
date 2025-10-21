@@ -1,0 +1,100 @@
+{
+  "info": {
+    "name": "Domingapp API",
+    "_postman_id": "d3d4f8b2-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+    "description": "Colección de endpoints básicos de salud para Domingapp API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Root",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": [""]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Activities Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/activities/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["activities", "health"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Auth Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/auth/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["auth", "health"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Users Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/users/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["users", "health"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Likes Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/likes/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["likes", "health"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Tickets Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/tickets/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["tickets", "health"]
+        }
+      },
+      "response": []
+    }
+  ]
+}

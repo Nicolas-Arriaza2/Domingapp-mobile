@@ -1,0 +1,4 @@
+Host: smtp-relay.brevo.com
+Port: 587
+User: 95a9c3001@smtp-brevo.com
+Pass: Ut09hn7rQLFmRI2K
